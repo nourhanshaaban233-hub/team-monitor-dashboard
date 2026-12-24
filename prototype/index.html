@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Monitor Dashboard · demo</title>
+<meta name="description" content="A team dashboard for hours, tasks, planning and project stages, with sample data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e8a8c'/%3E%3Cpath d='M8 21V14M16 21V9M24 21v-5' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="tm-page">
+<div class="tm tm-v3" id="tm">
+<aside class="tm-side" aria-label="Navigation">
+  <div class="tm-brand"><div class="tm-mark">TM</div><div><b>Team Monitor</b><small>Sample team</small></div></div>
+  <nav class="tm-tabs" role="tablist" aria-label="Views">
+    <div class="tm-nav-h">Views</div>
+    <button type="button" class="tm-tab" role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Overview</span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="quarterly" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Quarterly</span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="hours" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hours</span><span class="tm-count" data-draw="nav-below" hidden></span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="logging" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M6 16l4-6 4 3 5-8"/></svg><span>Logging</span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="work" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span>Work &amp; quality</span><span class="tm-count" data-draw="nav-overdue" hidden></span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="activity" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/></svg><span>Activity &amp; projects</span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="stages" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="4" width="5" height="5" rx="1"/><rect x="17" y="4" width="4" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><rect x="10" y="12" width="5" height="5" rx="1"/><rect x="17" y="12" width="4" height="5" rx="1"/></svg><span>Stage gates</span><span class="tm-count" data-draw="nav-gaps" hidden></span></button>
+    <button type="button" class="tm-tab" role="tab" data-tab="tasks" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Tasks</span></button>
+  </nav>
+  <div class="tm-side-foot">
+    <span class="tm-sample">Demo with sample data</span>
+    <span class="tm-fresh">Latest entry <span data-draw="fresh" data-source="logging">—</span></span>
+    <div class="tm-export" id="export">
+      <label class="tm-kpi-label" for="f-export">Export to Excel</label>
+      <div class="tm-export-row">
+        <select class="dash-select" id="f-export" aria-label="Report period">
+          <option value="last-week">Weekly report: last week</option>
+          <option value="this-week">Weekly report: this week</option>
+          <option value="last-month">Monthly report: last month</option>
+          <option value="this-month">Monthly report: this month</option>
+          <option value="view">The period shown now</option>
+        </select>
+        <button type="button" class="tm-btn" data-tm-export>Download .xlsx</button>
+      </div>
+      <span class="tm-status" data-draw="export-status">—</span>
+    </div>
+  </div>
+</aside>
+<div class="tm-main">
+  <header class="tm-hero tm-health" id="overview-head" aria-label="Team health">
+    <div class="tm-health-main">
+      <div class="tm-ring-big" data-draw="hero-ring" data-source="team_kpi" role="img" aria-label="Hours as a share of the 8 h baseline"></div>
+      <div class="tm-hero-main">
+        <span class="tm-tag" data-draw="hero-tag" data-source="team_kpi people_period">—</span>
+        <h2 class="tm-headline">The team logged <span data-draw="h-work" data-source="team_kpi">—</span> h against a <span data-draw="h-base" data-source="team_kpi">—</span> h baseline in <span data-draw="h-label" data-source="team_kpi">—</span>.</h2>
+        <p class="tm-take" id="takeaway">In <b data-draw="t-label">—</b>, the team logged <b data-draw="t-work" data-source="team_kpi" data-field="workday_hours" data-row="0">—</b> h on working days against a baseline of <b data-draw="t-base" data-source="team_kpi" data-field="capacity" data-row="0">—</b> h (8 h a day, Sunday to Thursday; Friday and Saturday off), <b data-draw="t-cap" data-source="team_kpi" data-field="capacity_pct" data-row="0">—</b> of baseline<span data-draw="t-off" data-source="team_kpi" data-field="off_hours" data-row="0">—</span>. <span data-draw="t-below" data-source="team_kpi" data-field="days_below" data-row="0">—</span> Logging was on time for <b data-draw="t-ontime" data-source="team_kpi" data-field="on_time_pct" data-row="0">—</b> of the hours, <b data-draw="t-done" data-source="team_kpi" data-field="tasks_done" data-row="0">—</b> of <b data-draw="t-planned" data-source="team_kpi" data-field="tasks_planned" data-row="0">—</b> tasks due in the period are done, and <b data-draw="t-overdue" data-source="team_kpi" data-field="overdue" data-row="0">—</b> open tasks are past their due date.</p>
+      </div>
+    </div>
+    <div class="tm-health-side">
+      <div class="tm-mini"><div class="tm-ring" data-draw="mini-compliance" data-source="team_kpi" role="img" aria-label="Days at 4 h or more"></div><span>Days at 4 h<br>or more</span><span class="tm-chg" data-draw="hc-compliance">—</span></div>
+      <div class="tm-mini"><div class="tm-ring" data-draw="mini-ontime" data-source="team_kpi" role="img" aria-label="Hours logged on time"></div><span>Hours logged<br>on time</span><span class="tm-chg" data-draw="hc-ontime">—</span></div>
+      <div class="tm-mini"><div class="tm-ring" data-draw="mini-quality" data-source="team_kpi" role="img" aria-label="Task data quality"></div><span>Task data<br>quality</span><span class="tm-chg" data-draw="hc-quality">—</span></div>
+    </div>
+  </header>
+
+  <form class="tm-filters tm-top" id="filters" aria-label="Filters">
+    <div class="tm-crumb"><small><span data-draw="range-label">—</span> · <span data-draw="range-dates">—</span></small><h1 class="tm-title">Team Monitor Dashboard</h1><span class="tm-chip" data-draw="person-chip"></span></div>
+    <div class="tm-field">
+      <label for="f-period">Period</label>
+      <select class="dash-select" id="f-period">
+        <option value="this-sprint">This sprint</option>
+        <option value="last-sprint">Last sprint</option>
+        <option value="this-week">This week (Sun-Thu)</option>
+        <option value="last-week">Last week</option>
+        <option value="this-month">This month</option>
+        <option value="last-month">Last month</option>
+        <option value="last-30">Last 30 days</option>
+        <option value="monitoring">Since monitoring started (4 Oct)</option>
+        <option value="custom">Custom dates</option>
+      </select>
+    </div>
+    <div class="tm-field" id="f-from-wrap" hidden>
+      <label for="f-from">From</label>
+      <input type="date" id="f-from" min="2026-07-01" max="2027-12-31">
+    </div>
+    <div class="tm-field" id="f-to-wrap" hidden>
+      <label for="f-to">To</label>
+      <input type="date" id="f-to" min="2026-07-01" max="2027-12-31">
+    </div>
+    <div class="tm-field">
+      <label for="f-group">Group</label>
+      <select class="dash-select" id="f-group" data-draw="group-options" data-source="people"></select>
+    </div>
+    <div class="tm-field">
+      <label for="f-person">Person</label>
+      <select class="dash-select" id="f-person" data-draw="person-options" data-source="people"></select>
+    </div>
+    <div class="tm-field">
+      <label for="f-status">Task status</label>
+      <select class="dash-select" id="f-status" aria-label="Task status (Work and Tasks views)">
+        <option value="">All tasks</option>
+        <option value="open">Open (not Done)</option>
+        <option value="delayed">Delayed: open and past due</option>
+        <option value="due-soon">Open, due in the next 7 days</option>
+        <option value="Done">Done</option>
+        <option value="In Progress">In Progress</option>
+        <option value="todo">To Do / New / Committed</option>
+        <option value="gaps">With data gaps</option>
+        <option value="no-hours">Done with no hours logged</option>
+      </select>
+    </div>
+    <label class="tm-check" for="f-today"><input type="checkbox" id="f-today"> Include today</label>
+  </form>
+
+  <section class="tm-kpis" id="kpis" aria-label="Key figures">
+    <h2 class="tm-kgroup" id="kpis-hours">Hours &amp; compliance</h2>
+    <div class="tm-kpi" id="kpi-hours">
+      <span class="tm-ico tm-ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <span class="tm-kpi-label">Hours vs 8 h baseline</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-cap-pct" data-source="team_kpi" data-field="capacity_pct" data-row="0">—</span>
+      <span class="tm-kpi-sub"><span data-draw="k-work" data-source="team_kpi" data-field="workday_hours" data-row="0">—</span> of <span data-draw="k-capacity" data-source="team_kpi" data-field="capacity" data-row="0">—</span> h baseline · variance <span data-draw="k-variance" data-source="team_kpi" data-field="variance" data-row="0">—</span> h</span>
+      <span class="tm-kpi-sub">+ <span data-draw="k-off" data-source="team_kpi" data-field="off_hours" data-row="0">—</span> h on Fri/Sat (days off, not in baseline)</span>
+      <div class="tm-spark" data-draw="spark-hours" data-source="day_person"></div>
+      <span class="tm-chg" data-draw="c-hours">—</span>
+    </div>
+    <div class="tm-kpi" id="kpi-compliance">
+      <span class="tm-ico tm-ico-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
+      <span class="tm-kpi-label">Days at 4 h or more</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-compliance" data-source="team_kpi" data-field="compliance_pct" data-row="0">—</span>
+      <span class="tm-kpi-sub">of <span data-draw="k-person-days" data-source="team_kpi" data-field="person_days" data-row="0">—</span> measured person-days</span>
+      <div class="tm-spark" data-draw="spark-compliance" data-source="day_person"></div>
+      <span class="tm-chg" data-draw="c-compliance">—</span>
+    </div>
+    <div class="tm-kpi" id="kpi-below">
+      <span class="tm-ico tm-ico-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+      <span class="tm-kpi-label">Days below 4 h</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-below" data-source="team_kpi" data-field="days_below" data-row="0">—</span>
+      <span class="tm-kpi-sub"><span data-draw="k-people-below" data-source="team_kpi" data-field="people_below" data-row="0">—</span> people affected</span>
+      <span class="tm-chg" data-draw="c-below">—</span>
+    </div>
+    <div class="tm-kpi" id="kpi-ontime">
+      <span class="tm-ico tm-ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M6 16l4-6 4 3 5-8"/></svg></span>
+      <span class="tm-kpi-label">Logged on time</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-ontime" data-source="team_kpi" data-field="on_time_pct" data-row="0">—</span>
+      <span class="tm-kpi-sub">hours saved within 2 days of the work</span>
+      <span class="tm-chg" data-draw="c-ontime">—</span>
+    </div>
+    <h2 class="tm-kgroup" id="kpis-delivery">Delivery &amp; data quality</h2>
+    <div class="tm-kpi" id="kpi-done">
+      <span class="tm-ico tm-ico-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+      <span class="tm-kpi-label">Tasks done</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-done-pct" data-source="team_kpi" data-field="done_pct" data-row="0">—</span>
+      <span class="tm-kpi-sub"><span data-draw="k-done" data-source="team_kpi" data-field="tasks_done" data-row="0">—</span> of <span data-draw="k-planned" data-source="team_kpi" data-field="tasks_planned" data-row="0">—</span> due in the period</span>
+      <span class="tm-chg" data-draw="c-done">—</span>
+    </div>
+    <div class="tm-kpi" id="kpi-qow">
+      <span class="tm-ico tm-ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <span class="tm-kpi-label">Quality of work</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-qow" data-source="team_kpi" data-field="qow_avg" data-row="0">—</span>
+      <span class="tm-kpi-sub" data-draw="k-qow-sub" data-source="team_kpi">—</span>
+      <span class="tm-chg" data-draw="c-qow">—</span>
+    </div>
+    <div class="tm-kpi" id="kpi-overdue">
+      <span class="tm-ico tm-ico-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/></svg></span>
+      <span class="tm-kpi-label">Overdue open tasks</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-overdue" data-source="team_kpi" data-field="overdue" data-row="0">—</span>
+      <span class="tm-kpi-sub">due before today and not Done, any sprint</span>
+    </div>
+    <div class="tm-kpi" id="kpi-quality">
+      <span class="tm-ico tm-ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
+      <span class="tm-kpi-label">Task data quality</span>
+      <span class="tm-kpi-value dash-skeleton" data-draw="k-quality" data-source="team_kpi" data-field="quality_pct" data-row="0">—</span>
+      <span class="tm-kpi-sub">description, estimate, activity, milestone, sprint</span>
+      <span class="tm-chg" data-draw="c-quality">—</span>
+    </div>
+  </section>
+
+
+  <section class="tm-sec" id="overview" data-sec="overview">
+    <header class="tm-sec-head" id="sec-overview"><h2>Overview</h2><p>Team hours per working day, hours against the 8 h baseline, and each person's scorecard for the period.</p></header>
+    <div class="tm-row">
+    <div class="tm-card" id="daily-card">
+      <h3>Team hours per working day</h3>
+      <p class="tm-note">Bars stack each group's hours. The dashed lines are the 4 h minimum and the 8 h baseline (Sunday to Thursday) for the people in view.</p>
+      <div class="tm-legend" data-draw="daily-legend" data-source="day_person"></div>
+      <div class="tm-chart tm-tall dash-skeleton" data-draw="daily-chart" data-source="day_person people_period"></div>
+    </div>
+    <div class="tm-card" id="attention-card">
+      <h3>Needs attention</h3>
+      <p class="tm-note">People flagged by the 4 h rule, logging checks, overdue tasks or task data gaps in the period. Click a name to see only that person.</p>
+      <ul class="tm-att dash-skeleton" data-draw="attention-list" data-source="people_period"></ul>
+    </div>
+    </div>
+    <div class="tm-card" id="plan-card">
+      <h3>Sprint plan coverage</h3>
+      <p class="tm-note" data-draw="plan-note" data-source="plan_coverage">How much of each person's sprint was planned, by planned dates (when a task was added and when it is due), not by actual dates.</p>
+      <div class="tm-legend"><span><i style="background: var(--color-ok)"></i>rule met</span><span><i style="background: var(--color-warn)"></i>half or more</span><span><i style="background: var(--color-bad)"></i>less than half</span><span><i style="background: var(--tm-off)"></i>day off or not yet</span></div>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="plan-table" data-source="plan_coverage" data-row-key="person">
+          <thead data-draw="plan-head" data-source="plan_coverage"></thead>
+          <tbody data-draw="plan-rows" data-source="plan_coverage"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tm-card" id="people-card">
+      <h3>People</h3>
+      <p class="tm-note">Hours against each person's baseline, every working day of the period, and task status. Click a card to see only that person; click it again to clear.</p>
+      <div class="tm-legend"><span><i style="background: var(--color-bad)"></i>below 4 h</span><span><i style="background: var(--color-warn)"></i>4 to 8 h</span><span><i style="background: var(--color-ok)"></i>8 h or more</span><span><i style="background: var(--tm-off)"></i>day off</span></div>
+      <div class="tm-people dash-skeleton" data-draw="people-cards" data-source="people_period day_person"></div>
+    </div>
+    <div class="tm-card" id="baseline-card">
+      <h3>Hours vs baseline by person</h3>
+      <p class="tm-note">Baseline = 8 h for each working day (Sunday to Thursday) in the period; Friday and Saturday are days off and not part of it. The track is the baseline, the bar the hours logged on working days, the light end any Fri/Sat hours.</p>
+      <div class="tm-legend"><span><i style="background: var(--color-border-line)"></i>baseline</span><span><i style="background: var(--color-ok)"></i>at or above baseline</span><span><i style="background: var(--color-warn)"></i>50 to 99%</span><span><i style="background: var(--color-bad)"></i>below 50%</span><span><i data-draw="off-swatch"></i>Fri/Sat hours</span></div>
+      <div class="tm-chart dash-skeleton" data-draw="baseline-chart" data-source="people_period"></div>
+    </div>
+    <div class="tm-card" id="scorecard-card">
+      <h3>People scorecard</h3>
+      <p class="tm-note">One row per person for the period; click a row to see only that person. Status: red = a working day below 4 h; amber = logging or task data to check; green = on track.</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="scorecard" data-source="people_period" data-row-key="person">
+          <thead><tr>
+            <th data-field="person">Person</th><th data-field="group">Group</th>
+            <th class="num" data-field="hours">Hours</th><th class="num" data-field="avg_day">Avg / day</th>
+            <th class="num" data-field="capacity">Baseline h</th><th class="num" data-field="variance">vs baseline</th><th class="num" data-field="off_hours">Fri/Sat h</th><th class="num" data-field="days_below">Days &lt; 4 h</th>
+            <th class="num" data-field="long_days">Days &gt; 12 h</th><th class="num" data-field="leave_hours">Leave h</th><th class="num" data-field="on_time_pct">On time</th>
+            <th class="num" data-field="tasks_done">Tasks done</th><th class="num" data-field="overdue">Overdue</th><th class="num" data-field="quality_pct">Quality</th>
+            <th class="num" data-field="qow_avg">Quality of work</th><th data-field="status">Status</th>
+          </tr></thead>
+          <tbody data-draw="scorecard-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="quarterly" data-sec="quarterly" hidden>
+    <header class="tm-sec-head" id="sec-quarterly"><h2>Quarterly</h2><p>The chosen quarter by person, compared with the quarter before.</p></header>
+    <div class="tm-card" id="quarter-head">
+      <div class="tm-filters" style="position: static; box-shadow: none">
+        <div class="tm-field">
+          <label for="f-quarter">Quarter</label>
+          <select class="dash-select" id="f-quarter" data-draw="quarter-options" data-source="hours"></select>
+        </div>
+        <div class="tm-range"><b data-draw="q-label">—</b><span data-draw="q-compare">—</span></div>
+      </div>
+      <p class="tm-note">Quarter view by person, compared with the quarter before. It follows the Group and Person filters above; the Period filter does not apply here.</p>
+      <p class="tm-note" data-draw="q-coverage">—</p>
+    </div>
+    <div class="tm-kpis" id="quarter-kpis">
+      <div class="tm-kpi"><span class="tm-kpi-label">Hours in the quarter</span><span class="tm-kpi-value" data-draw="qk-hours" data-source="quarter_kpi" data-field="hours" data-row="0">—</span><span class="tm-chg" data-draw="qc-hours">—</span></div>
+      <div class="tm-kpi"><span class="tm-kpi-label">Hours vs 8 h baseline</span><span class="tm-kpi-value" data-draw="qk-base" data-source="quarter_kpi" data-field="capacity_pct" data-row="0">—</span><span class="tm-kpi-sub"><span data-draw="qk-base-h" data-source="quarter_kpi" data-field="capacity" data-row="0">—</span> h baseline · variance <span data-draw="qk-var" data-source="quarter_kpi" data-field="variance" data-row="0">—</span> h · Fri/Sat <span data-draw="qk-off" data-source="quarter_kpi" data-field="off_hours" data-row="0">—</span> h</span><span class="tm-chg" data-draw="qc-base">—</span></div>
+      <div class="tm-kpi"><span class="tm-kpi-label">Average per person per day</span><span class="tm-kpi-value" data-draw="qk-avg" data-source="quarter_kpi" data-field="avg_day" data-row="0">—</span><span class="tm-kpi-sub">hours per working day</span></div>
+      <div class="tm-kpi"><span class="tm-kpi-label">Days at 4 h or more</span><span class="tm-kpi-value" data-draw="qk-compliance" data-source="quarter_kpi" data-field="compliance_pct" data-row="0">—</span><span class="tm-kpi-sub">measured days only (from 4 Oct 2026)</span></div>
+      <div class="tm-kpi"><span class="tm-kpi-label">Tasks done</span><span class="tm-kpi-value" data-draw="qk-done" data-source="quarter_kpi" data-field="done_pct" data-row="0">—</span><span class="tm-kpi-sub"><span data-draw="qk-done-n" data-source="quarter_kpi" data-field="tasks_done" data-row="0">—</span> of <span data-draw="qk-due-n" data-source="quarter_kpi" data-field="tasks_planned" data-row="0">—</span> due in the quarter</span><span class="tm-chg" data-draw="qc-done">—</span></div>
+    </div>
+    <div class="tm-card" id="quarter-month-card">
+      <h3>Hours per person by month</h3>
+      <div class="tm-legend" data-draw="qm-legend" data-source="quarter_month"></div>
+      <div class="tm-chart tm-tall dash-skeleton" data-draw="qm-chart" data-source="quarter_month"></div>
+    </div>
+    <div class="tm-card" id="quarter-table-card">
+      <h3>Quarter scorecard by person</h3>
+      <p class="tm-note">Change compares hours with the previous quarter over the same number of elapsed days. Click a row to see only that person.</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="quarter-table" data-source="quarter_person" data-row-key="person">
+          <thead><tr data-draw="q-head"></tr></thead>
+          <tbody data-draw="q-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="hours" data-sec="hours" hidden>
+    <header class="tm-sec-head" id="sec-hours"><h2>Hours</h2><p>Who logged how much, day by day and week by week.</p></header>
+    <div class="tm-card" id="heatmap-card">
+      <h3>Hours per person and day</h3>
+      <div class="tm-legend"><span><i style="background: var(--tm-band-bad)"></i>below 4 h</span><span><i style="background: var(--tm-band-warn)"></i>4 to 8 h</span><span><i style="background: var(--tm-band-ok)"></i>8 to 12 h</span><span><i style="background: var(--tm-band-long)"></i>over 12 h</span><span><i style="background: var(--color-border-line)"></i>weekend, nothing logged</span></div>
+      <div class="tm-chart tm-tall tm-scroll dash-skeleton" data-draw="heatmap" data-source="day_person"></div>
+    </div>
+    <div class="tm-grid2">
+      <div class="tm-card" id="avg-card">
+        <h3>Average hours per working day</h3>
+        <p class="tm-note">Dashed lines at the 4 h minimum and 8 h capacity.</p>
+        <div class="tm-chart dash-skeleton" data-draw="avg-chart" data-source="people_period"></div>
+      </div>
+      <div class="tm-card" id="trend-card">
+        <h3>Weekly hours trend</h3>
+        <p class="tm-note">Average hours per person per working day, by week. Choose a longer period to see more weeks.</p>
+        <div class="tm-legend" data-draw="trend-legend" data-source="day_person"></div>
+        <div class="tm-chart dash-skeleton" data-draw="trend-chart" data-source="day_person"></div>
+      </div>
+    </div>
+    <div class="tm-card" id="weekly-card">
+      <h3>Hours by week</h3>
+      <p class="tm-note">Hours per person for each week (Sunday to Thursday) in the period, with the weekly average per working day. Useful for the monthly report.</p>
+      <div class="tm-tablewrap" data-draw="week-table" data-source="week_person"></div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="logging" data-sec="logging" hidden>
+    <header class="tm-sec-head" id="sec-logging"><h2>Logging</h2><p>How soon hours are logged after the work, and the entries to check.</p></header>
+    <div class="tm-grid2">
+      <div class="tm-card" id="ontime-card">
+        <h3>Hours logged on time, by person</h3>
+        <p class="tm-note">Share of the hours logged within 2 days of the day the work was done. Dashed lines at 80% and 90%.</p>
+        <div class="tm-chart dash-skeleton" data-draw="ontime-chart" data-source="people_period"></div>
+      </div>
+      <div class="tm-card" id="delay-card">
+        <h3>How long after the work hours are logged</h3>
+        <p class="tm-note">Hours logged, grouped by the days between the work day and the moment they were saved.</p>
+        <div class="tm-chart dash-skeleton" data-draw="delay-chart" data-source="delay_buckets"></div>
+      </div>
+    </div>
+    <div class="tm-card" id="logtable-card">
+      <h3>Logging by person</h3>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="logtable" data-source="people_period" data-row-key="person">
+          <thead><tr>
+            <th data-field="person">Person</th><th class="num" data-field="entries">Entries</th><th class="num" data-field="via_skill_pct">Via skill</th>
+            <th class="num" data-field="on_time_pct">On time</th><th class="num" data-field="avg_delay">Avg delay (days)</th>
+            <th class="num" data-field="corrections">Corrections</th><th class="num" data-field="future_dated">Future-dated</th><th data-field="last_logged">Last logged</th>
+          </tr></thead>
+          <tbody data-draw="logtable-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tm-card" id="issues-card">
+      <h3>Entries to check</h3>
+      <p class="tm-note">Corrections (hours removed), hours logged for a later day, and hours logged more than 2 days late. In real use, clicking a task opens it in Azure DevOps.</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="issues" data-source="log_issues" data-row-key="entry">
+          <thead><tr>
+            <th data-field="saved_at">Saved</th><th data-field="person">Person</th><th data-field="task">Task</th><th data-field="work_date">Work day</th>
+            <th class="num" data-field="hours">Hours</th><th class="num" data-field="delay_days">Delay</th><th data-field="issue">Issue</th>
+          </tr></thead>
+          <tbody data-draw="issues-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="work" data-sec="work" hidden>
+    <header class="tm-sec-head" id="sec-work"><h2>Work &amp; quality</h2><p>Quality of work ratings, task progress, overdue work and task data quality.</p></header>
+    <div class="tm-card" id="qow-card">
+      <h3>Quality of work by person</h3>
+      <p class="tm-note">Average of the Quality of Work rating (0 to 10) set on each task in Azure DevOps, over the tasks due in the period that have one. Dashed lines at 6 and 8. Hover a bar for how many tasks are rated.</p>
+      <div class="tm-chart dash-skeleton" data-draw="qow-chart" data-source="people_period"></div>
+    </div>
+    <div class="tm-grid2">
+      <div class="tm-card" id="state-card">
+        <h3>Tasks due in the period, by state</h3>
+        <div class="tm-legend" data-draw="state-legend" data-source="task_list"></div>
+        <div class="tm-chart dash-skeleton" data-draw="state-chart" data-source="task_list"></div>
+      </div>
+      <div class="tm-card" id="estimate-card">
+        <h3>Completed and remaining hours against the estimate</h3>
+        <div class="tm-legend" data-draw="estimate-legend" data-source="people_period"></div>
+        <div class="tm-chart dash-skeleton" data-draw="estimate-chart" data-source="people_period"></div>
+      </div>
+    </div>
+    <div class="tm-card" id="overdue-card">
+      <h3>Overdue open tasks</h3>
+      <p class="tm-note">Tasks of the people in view that are past their due date and not Done, whatever the period. Oldest first.</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="overdue" data-source="overdue_list" data-row-key="id">
+          <thead><tr>
+            <th data-field="due">Due</th><th class="num" data-field="days_late">Days late</th><th data-field="person">Person</th><th data-field="id">Task</th><th data-field="project">Project</th>
+            <th data-field="sprint">Sprint</th><th data-field="state">State</th><th class="num" data-field="remaining">Left h</th>
+          </tr></thead>
+          <tbody data-draw="overdue-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tm-card" id="quality-card">
+      <h3>Task data quality by check</h3>
+      <p class="tm-note">Share of each person's tasks due in the period that meet each check. Below 80% is red, 80 to 94% amber.</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="quality" data-source="people_period" data-row-key="person">
+          <thead><tr>
+            <th data-field="person">Person</th><th class="num" data-field="tasks_planned">Tasks</th>
+            <th class="num" data-field="q_description">Description</th><th class="num" data-field="q_estimate">Estimate</th><th class="num" data-field="q_activity">Activity</th>
+            <th class="num" data-field="q_milestone">Milestone</th><th class="num" data-field="q_sprint">Right sprint</th><th class="num" data-field="quality_pct">Score</th><th data-field="gaps">Gaps</th>
+          </tr></thead>
+          <tbody data-draw="quality-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="activity" data-sec="activity" hidden>
+    <header class="tm-sec-head" id="sec-activity"><h2>Activity &amp; projects</h2><p>Where the time went, by activity type and by project.</p></header>
+    <div class="tm-grid2">
+    <div class="tm-card" id="act-card">
+      <h3>Time by activity type</h3>
+      <p class="tm-note">Share of each person's logged hours in the period, by the task's activity.</p>
+      <div class="tm-legend" data-draw="act-legend" data-source="activity_person"></div>
+      <div class="tm-chart tm-tall dash-skeleton" data-draw="act-chart" data-source="activity_person"></div>
+    </div>
+    <div class="tm-card" id="proj-card">
+      <h3>Hours by project</h3>
+      <p class="tm-note">Projects are the Azure DevOps epics. The top 15 by hours in the period.</p>
+      <div class="tm-chart tm-tall dash-skeleton" data-draw="proj-chart" data-source="project_hours"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="stages" data-sec="stages" hidden>
+    <header class="tm-sec-head" id="sec-stages"><h2>Stage gates</h2><p>Each project's tasks checked stage by stage, from requirements to operation, so you can see which part has a problem. Click a cell to list the tasks behind it.</p></header>
+    <p class="tm-note tm-gsum" id="gate-summary"><b data-draw="gs" data-k="projects" data-source="stage_summary" data-field="projects" data-row="0">—</b> projects: <b data-draw="gs" data-k="gap" data-source="stage_summary" data-field="gap" data-row="0">—</b> gap cells, <b data-draw="gs" data-k="partial" data-source="stage_summary" data-field="partial" data-row="0">—</b> partial, <b data-draw="gs" data-k="ok" data-source="stage_summary" data-field="ok" data-row="0">—</b> OK and <b data-draw="gs" data-k="nodata" data-source="stage_summary" data-field="nodata" data-row="0">—</b> with no data.</p>
+    <div class="tm-card" id="gate-card">
+      <h3>Project stage matrix</h3>
+      <div class="tm-glegend" aria-label="Legend">
+        <span><i style="background: var(--color-ok)"></i>OK: done, with evidence where required</span>
+        <span><i style="background: var(--color-warn)"></i>Partial / at risk: open tasks or a missing evidence link</span>
+        <span><i style="background: var(--color-bad)"></i>Gap: late tasks, or a stage skipped before later work</span>
+        <span><i style="background: color-mix(in srgb, var(--color-fg) 14%, transparent)"></i>No data in Azure</span>
+      </div>
+      <div class="tm-tablewrap">
+        <table class="tm-table tm-gate" id="gate-table" data-source="stage_matrix" data-row-key="project">
+          <thead><tr><th data-field="project">Project</th><th data-field="req">Requirements / BRD</th><th data-field="design">Design</th><th data-field="build">Build</th><th data-field="test">Test (QC)</th><th data-field="uat">UAT / Go-No-Go</th><th data-field="release">Release</th><th data-field="ops">Operation &amp; feedback</th></tr></thead>
+          <tbody data-draw="gate-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tm-card" id="gate-issues-card">
+      <h3>Tasks behind the problems</h3>
+      <p class="tm-note" data-draw="gate-issues-note">—</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="gate-issues" data-source="stage_issues" data-row-key="id">
+          <thead><tr><th data-field="project">Project</th><th data-field="stage">Stage</th><th data-field="id">Task</th><th data-field="person">Person</th><th data-field="state">State</th><th data-field="due">Due</th><th data-field="issue">Problem</th></tr></thead>
+          <tbody data-draw="gate-issue-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-sec" id="tasks" data-sec="tasks" hidden>
+    <header class="tm-sec-head" id="sec-tasks"><h2>Tasks</h2><p>Every task due in the period, with its state, hours and data gaps.</p></header>
+    <div class="tm-card" id="tasklist-card">
+      <h3>Tasks due in the period</h3>
+      <div class="tm-field" style="max-width: 420px">
+        <label for="f-q">Search title, project or milestone</label>
+        <input type="search" id="f-q" placeholder="e.g. Customer Portal">
+      </div>
+      <p class="tm-note" data-draw="tasks-count">—</p>
+      <div class="tm-tablewrap">
+        <table class="tm-table" id="tasklist" data-source="task_list" data-row-key="id">
+          <thead><tr>
+            <th data-field="due">Due</th><th data-field="person">Person</th><th data-field="id">Task</th><th data-field="project">Project</th><th data-field="milestone">Milestone</th>
+            <th data-field="activity">Activity</th><th data-field="state">State</th><th class="num" data-field="estimate">Est.</th><th class="num" data-field="completed">Done h</th><th class="num" data-field="remaining">Left h</th><th class="num" data-field="qow">Quality of work</th><th data-field="gaps">Gaps</th>
+          </tr></thead>
+          <tbody data-draw="tasks-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details class="tm-foot" id="definitions">
+    <summary>How the numbers are worked out</summary>
+    <ul>
+      <li>Quality of work is the rating (0 to 10) set on each task in Azure DevOps (field Quality Of Work). A person's figure is the average over their tasks due in the period that have a rating; the team figure is the average over every rated task. Tasks without a rating are left out, and the coverage shows how many are rated. Task data quality (description, estimate, activity, milestone, sprint) is a separate figure.</li>
+      <li>Sprint plan coverage uses planned dates, not actual ones. A task belongs to a sprint when it is due in the sprint dates or filed in that sprint. Rule 1 (Sunday plan): the estimates of those tasks added by the end of the sprint Sunday, against 5 h for each working day (days off left out). Rule 2 (daily): the estimates of tasks added on each working day, against 3 h; on Sunday only what is above the Rule 1 target counts. Hours logged that day are shown next to it.</li>
+      <li>Hours come from the Completed Work history of each task in Azure DevOps, dated the same way as the Azure compliance table: the logged date first, then the due date for hours entered at creation or added later to finished work, otherwise the day of the change.</li>
+      <li>Working days are Sunday to Thursday. Today is left out unless "Include today" is ticked, because a day is judged once it is over.</li>
+      <li>The 4 h minimum per working day is the team's logging rule and is counted from 4 Oct 2026 (OCT Sprint 1); earlier days are imported history and are not judged. The dashboard shows figures only; managers decide any action.</li>
+      <li>Baseline is 8 h per working day per person, Sunday to Thursday; Friday and Saturday are days off. Hours vs baseline counts only working-day hours; hours logged on Friday or Saturday are shown separately and never fill the baseline. A day off (full-day leave set in the sprint capacity in Azure DevOps) is not a working day for that person: it lowers their baseline by 8 h and is never counted as a day below 4 h. A leave permission (part of a day) is logged as hours on a task, counts as hours and is also shown on its own.</li>
+      <li>On time means hours saved within 2 days of the work day. Corrections are hours removed. Future-dated means hours logged for a day after the save (leave excluded).</li>
+      <li>Tasks in a period are the tasks whose due date falls in it. Quality checks: a description of 20+ characters, an estimate, an activity, a parent milestone, and the sprint that matches the due date. Overdue counts open tasks due before today in any period.</li>
+      <li>The Task status filter applies to the Work &amp; quality and Tasks views: open, delayed (open and past due), due in the next 7 days, a single state, tasks with data gaps, or Done tasks with no hours logged.</li>
+      <li>Quarterly compares the chosen quarter with the quarter before over the same number of elapsed days. This sample holds hours from 1 Jul 2026, so Q2 2026 has no data.</li>
+      <li>The change under each figure compares with the previous sprint (sprint views) or the same number of days just before, counted over the same number of elapsed days.</li>
+      <li>Stage gates map each project's phases to stages: 2. Business Analysis &amp; Requirements to Requirements / BRD, 3. Design to Design, 4. Data Foundation and 5. System Development to Build, 6. Testing &amp; Validation to Test (QC), 7. Deployment &amp; Go-Live to Release, 8. Project Closure &amp; Support to Operation &amp; feedback. A task in Testing or Deployment whose title or milestone mentions UAT, user acceptance, go/no-go or sign-off counts as UAT / Go-No-Go. Planning tasks and the team support project are left out. A cell is Gap when an open task is past its due date, or when Requirements, Design, Build or Test has no tasks while a later stage has some; Partial when tasks are still open or a task closed from 1 Nov 2026 has no evidence link (meetings and leave need none); OK when every task is done; No data when the stage has no tasks. Only tasks due or changed since 1 Jul 2026 are read, so older stage work shows as missing.</li>
+      <li>In real use the data is a copy exported from Azure DevOps. This demo uses made-up data for a made-up team, and its day is fixed at 16 Dec 2026. The Excel export has these tabs: Summary, Scorecard, Next focus, All tasks, one tab per person and Logging checks.</li>
+    </ul>
+  </details>
+</div>
+</div>
+</main>
+<div id="tm-toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha256-8glLv2FBs1lyLE/kVOtsSw8OQswQzHr5IfwVj864ZTk=" crossorigin="anonymous"></script>
+<script src="dash.js"></script>
+<script src="sample-data.js"></script>
+<script src="rules.js"></script>
+<script src="views.js"></script>
+<script src="export.js"></script>
+<script>dash.load(SAMPLE); dash.start();</script>
+</body>
+</html>
