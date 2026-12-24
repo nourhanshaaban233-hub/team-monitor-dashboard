@@ -13,7 +13,7 @@ One page that shows a team's hours, tasks, planning and project stages, using th
 - **What I did:** Designed the page and its rules: hours against a daily baseline, sprint planning checks, task data quality, and a stage check for each project.
 - **Result:** The first screen says how the sprint is going and who needs attention. The weekly or monthly Excel report is one click.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/team-monitor-dashboard/prototype/)** · [What it is connected to](#what-it-is-connected-to) · [See the code](#the-code)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/team-monitor-dashboard/prototype/)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/team-monitor-dashboard/prototype/?tour)** · [What it is connected to](#what-it-is-connected-to) · [See the code](#the-code)
 
 *Azure DevOps, JavaScript, D3.js, HTML and CSS, Excel*
 
@@ -93,6 +93,7 @@ The dashboard shows figures only. People make the decisions.
 | [`export.js`](prototype/export.js) | Builds the Excel file in the browser, with no library |
 | [`dash.js`](prototype/dash.js) | A small engine that redraws the page when a filter changes |
 | [`sample-data.js`](prototype/sample-data.js) | Makes the sample team, tasks and hours |
+| [`tour-steps.js`](prototype/tour-steps.js) and [`tour.js`](prototype/tour.js) | The guided tour: its 12 steps, and the player that shows them |
 
 To run it on your computer, download the repository and open `prototype/index.html`. The page needs internet for the chart library and the fonts.
 

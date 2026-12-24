@@ -10,12 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tour.css">
 </head>
 <body>
 <main class="tm-page">
 <div class="tm tm-v3" id="tm">
 <aside class="tm-side" aria-label="Navigation">
   <div class="tm-brand"><div class="tm-mark">TM</div><div><b>Team Monitor</b><small>Sample team</small></div></div>
+  <button id="tour" class="gt-start" type="button">▶ Guided tour</button>
   <nav class="tm-tabs" role="tablist" aria-label="Views">
     <div class="tm-nav-h">Views</div>
     <button type="button" class="tm-tab" role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Overview</span></button>
@@ -484,5 +486,7 @@
 <script src="views.js"></script>
 <script src="export.js"></script>
 <script>dash.load(SAMPLE); dash.start();</script>
+<script src="tour.js"></script>
+<script src="tour-steps.js"></script>
 </body>
 </html>
